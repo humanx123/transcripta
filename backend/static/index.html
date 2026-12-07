@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcripta</title>
+<link rel="icon" href="/static/icono.png">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><img class="logo" src="/static/icono.png" alt=""><strong>Transcripta</strong><span class="ver" id="version"></span></div>
+  <div class="motores">
+    <span class="chip" id="chip-stt" title="Motor de transcripción"><i class="punto"></i><span></span></span>
+    <span class="chip" id="chip-llm" title="Motor de análisis"><i class="punto"></i><span></span></span>
+    <span class="chip" id="chip-api" title="API propia de Transcripta"><i class="punto ok"></i><span></span></span>
+  </div>
+  <button class="icono-btn" id="btn-ajustes" title="Ajustes" aria-label="Ajustes">
+    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+  </button>
+</header>
+
+<main class="rejilla">
+  <!-- ENTRADA -->
+  <section class="panel entrada">
+    <div class="segmentado" role="tablist">
+      <button class="activo" data-origen="archivo">Archivo</button>
+      <button data-origen="enlace">Enlace</button>
+    </div>
+
+    <div id="origen-archivo">
+      <div class="zona" id="zona" tabindex="0">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 3a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zm7 9a7 7 0 0 1-6 6.9V21h-2v-2.1A7 7 0 0 1 5 12h2a5 5 0 0 0 10 0z"/></svg>
+        <p><strong>Arrastra un video o audio</strong><br><span>o haz clic para elegir · MP4, MKV, MOV, MP3, WAV, M4A…</span></p>
+      </div>
+      <ul class="archivos" id="archivos"></ul>
+    </div>
+    <div id="origen-enlace" hidden>
+      <label class="campo"><span>Enlace del video</span>
+        <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…  ·  TikTok · Instagram · X · Vimeo">
+      </label>
+      <p class="nota">Primero se usan los subtítulos publicados (instantáneo). Si no hay, se descarga el audio y se transcribe.</p>
+    </div>
+
+    <div class="fila2">
+      <label class="campo"><span>Idioma del audio</span>
+        <select id="idioma">
+          <option value="auto">Automático</option>
+          <option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option>
+          <option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option>
+          <option value="ja">Japonés</option><option value="zh">Chino</option><option value="ko">Coreano</option>
+        </select>
+      </label>
+      <label class="campo"><span>Motor de transcripción</span>
+        <select id="stt_motor">
+          <option value="local">Local (Whisper)</option>
+          <option value="freellmapi">FreeLLMAPI (nube)</option>
+        </select>
+      </label>
+    </div>
+
+    <fieldset class="acciones">
+      <legend>Qué obtener además del texto</legend>
+      <label class="check"><input type="checkbox" value="critico"> <span><b>Análisis crítico</b><small>Resumen, términos, evidencia y falacias con marcas de tiempo</small></span></label>
+      <label class="check"><input type="checkbox" value="resumen"> <span><b>Resumen estructurado</b><small>Según plantilla</small></span>
+        <select id="plantilla" class="mini"></select></label>
+      <label class="check"><input type="checkbox" value="skill" id="chk-skill"> <span><b>Convertir en Skill</b><small>SKILL.md en modo ejecución para Claude Code y Codex</small></span></label>
+      <div class="skill-opts" id="skill-opts" hidden>
+        <label class="check fino" id="lbl-claude"><input type="checkbox" id="inst-claude" checked> Instalar en Claude Code</label>
+        <label class="check fino" id="lbl-codex"><input type="checkbox" id="inst-codex" checked> Instalar en Codex</label>
+        <label class="campo"><span>Indicaciones (opcional)</span>
+          <textarea id="contexto" rows="2" placeholder="Ej.: enfócate solo en el despliegue con Docker"></textarea></label>
+      </div>
+      <label class="campo" id="campo-llm"><span>Motor de IA para el análisis</span>
+        <select id="llm_motor">
+          <option value="freellmapi">FreeLLMAPI · proveedores gratuitos</option>
+          <option value="ollama">Ollama · 100 % local</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <button class="primario" id="btn-iniciar">Transcribir</button>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="panel resultado">
+    <div class="cola" id="cola"></div>
+    <div class="visor" id="visor">
+      <div class="vacio" id="vacio">
+        <h2>Del video al texto, sin salir de tu equipo.</h2>
+        <p>Elige un archivo o pega un enlace. Obtendrás la transcripción en TXT, SRT y VTT, y si quieres, un análisis crítico, un resumen o una Skill lista para Claude y Codex.</p>
+      </div>
+      <div id="detalle" hidden>
+        <div class="cabecera">
+          <div><h2 id="d-titulo"></h2><p class="meta" id="d-meta"></p></div>
+          <button class="sec" id="btn-cancelar" hidden>Cancelar</button>
+        </div>
+        <div class="progreso" id="d-progreso"><div></div></div>
+        <p class="fase" id="d-fase"></p>
+        <div class="pestanas" id="pestanas"></div>
+        <div class="herramientas" id="herramientas"></div>
+        <article class="contenido" id="contenido"></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <span>Basado en las skills <a href="https://github.com/jftuga/transcript-critic" target="_blank">transcript-critic</a> ·
+  <a href="https://github.com/LordVayron/video-transcript-ai-skills" target="_blank">video-transcript-ai-skills</a> ·
+  <a href="https://github.com/jalaalrd/video-to-skill" target="_blank">video-to-skill</a> ·
+  <a href="https://github.com/ci-yang/media-to-text-skill" target="_blank">media-to-text</a></span>
+  <button class="enlace" id="btn-donar">♥ Donar</button>
+</footer>
+
+<!-- AJUSTES -->
+<dialog id="ajustes">
+  <form method="dialog" class="modal">
+    <header><h3>Ajustes</h3><button class="icono-btn" value="cerrar" aria-label="Cerrar">✕</button></header>
+    <div class="secciones">
+      <section>
+        <h4>Transcripción local</h4>
+        <label class="campo"><span>Modelo Whisper</span>
+          <select data-k="whisper_modelo">
+            <option value="tiny">tiny · el más rápido (75 MB)</option>
+            <option value="base">base · rápido (145 MB)</option>
+            <option value="small">small · equilibrado (480 MB)</option>
+            <option value="medium">medium · preciso (1.5 GB)</option>
+            <option value="large-v3-turbo">large-v3-turbo · máxima calidad (1.6 GB)</option>
+          </select></label>
+        <p class="nota" id="nota-whisper"></p>
+        <label class="check fino"><input type="checkbox" data-k="subtitulos_primero"> En enlaces, usar subtítulos publicados si existen</label>
+      </section>
+      <section>
+        <h4>FreeLLMAPI <span class="estado" id="st-free"></span></h4>
+        <label class="campo"><span>URL (IP:puerto/v1)</span><input data-k="freellmapi_url" placeholder="http://127.0.0.1:3001/v1"></label>
+        <label class="campo"><span>Clave unificada</span><input data-k="freellmapi_clave" type="password" placeholder="freellmapi-…"></label>
+        <label class="campo"><span>Modelo</span><input data-k="freellmapi_modelo" placeholder="auto"></label>
+        <button type="button" class="sec" id="btn-detectar">Detectar en este equipo</button>
+      </section>
+      <section>
+        <h4>Ollama <span class="estado" id="st-ollama"></span></h4>
+        <label class="campo"><span>URL</span><input data-k="ollama_url" placeholder="http://127.0.0.1:11434"></label>
+        <label class="campo"><span>Modelo</span><select data-k="ollama_modelo" id="ollama-modelos"></select></label>
+        <p class="nota">Ollama no transcribe audio: se usa para el análisis. Con «Local + Ollama» todo funciona sin internet.</p>
+      </section>
+      <section>
+        <h4>API propia de Transcripta</h4>
+        <div class="fila2">
+          <label class="campo"><span>Escuchar en</span>
+            <select data-k="host"><option value="127.0.0.1">Solo este equipo (127.0.0.1)</option><option value="0.0.0.0">Toda la red local (0.0.0.0)</option></select></label>
+          <label class="campo"><span>Puerto</span><input data-k="port" type="number" min="1024" max="65535"></label>
+        </div>
+        <label class="campo"><span>Clave API</span>
+          <div class="con-botones"><input id="api-key" readonly><button type="button" class="sec" id="btn-copiar-clave">Copiar</button><button type="button" class="sec" id="btn-regenerar">Nueva</button></div></label>
+        <p class="nota" id="api-dir"></p>
+        <pre class="codigo" id="api-ejemplo"></pre>
+      </section>
+      <section>
+        <h4>Salida</h4>
+        <label class="campo"><span>Idioma de análisis, resúmenes y skills</span>
+          <select data-k="idioma_salida"><option value="es">Español</option><option value="en">English</option><option value="original">Igual que el audio</option></select></label>
+        <label class="campo"><span>Carpeta de resultados</span><input data-k="carpeta_salida"></label>
+      </section>
+    </div>
+    <footer><span class="nota" id="aviso-reinicio"></span><button type="button" class="primario" id="btn-guardar">Guardar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="donar">
+  <form method="dialog" class="modal angosto">
+    <header><h3>Apoya Transcripta</h3><button class="icono-btn" value="cerrar" aria-label="Cerrar">✕</button></header>
+    <p>Transcripta es gratis y de código abierto. Si te ahorra tiempo, puedes donar en Bitcoin:</p>
+    <div class="con-botones"><input id="btc" readonly><button type="button" class="sec" id="btn-copiar-btc">Copiar</button></div>
+    <p class="nota">Repositorio: <a id="repo" target="_blank"></a></p>
+  </form>
+</dialog>
+
+<input type="file" id="selector" accept="video/*,audio/*" multiple hidden>
+<div class="aviso" id="aviso" role="status"></div>
+<script src="/static/md.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
