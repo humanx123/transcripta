@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcripta — video y audio a texto</title>
+<meta name="description" content="App de escritorio para Windows que convierte el audio de videos en texto, análisis crítico, resúmenes y Skills para Claude Code y Codex. Local, con FreeLLMAPI u Ollama.">
+<link rel="icon" href="icono.png">
+<style>
+:root { --fondo:#0E0F12; --panel:#16181D; --borde:#262932; --texto:#E7E9EE; --suave:#9AA0AE; --acento:#7C9CFF; --acento2:#B07CFF; }
+@media (prefers-color-scheme: light) { :root { --fondo:#F6F7F9; --panel:#FFFFFF; --borde:#E2E5EB; --texto:#16181D; --suave:#5B6170; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+a { color:var(--acento); }
+.envoltura { max-width:1080px; margin:0 auto; padding:0 16px; }
+header { display:flex; align-items:center; gap:10px; padding:20px 0; }
+header img { width:28px; height:28px; }
+header nav { margin-left:auto; display:flex; gap:18px; font-size:14px; }
+header nav a { color:var(--suave); text-decoration:none; }
+.heroe { padding:48px 0 32px; text-align:center; }
+.heroe h1 { font-size:clamp(30px, 5vw, 48px); line-height:1.15; margin:0 0 14px; letter-spacing:-.02em; }
+.heroe h1 span { background:linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.heroe p { color:var(--suave); max-width:640px; margin:0 auto 26px; font-size:18px; }
+.boton { display:inline-block; padding:13px 26px; border-radius:10px; background:linear-gradient(90deg, var(--acento), var(--acento2)); color:#fff; font-weight:600; text-decoration:none; }
+.sub { display:block; margin-top:10px; font-size:13px; color:var(--suave); }
+.captura { margin:36px auto 0; border:1px solid var(--borde); border-radius:14px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+.captura img { display:block; width:100%; height:auto; }
+.rejilla { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin:56px 0; }
+.tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:18px; }
+.tarjeta h3 { margin:0 0 6px; font-size:16px; }
+.tarjeta p { margin:0; color:var(--suave); font-size:14px; }
+h2 { font-size:24px; margin:48px 0 14px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:10px; border-bottom:1px solid var(--borde); }
+th { color:var(--suave); font-weight:600; }
+pre { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:14px; overflow-x:auto; font-size:13px; }
+.donar { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.donar code { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; }
+.donar button { padding:8px 14px; border-radius:8px; border:1px solid var(--borde); background:transparent; color:var(--texto); cursor:pointer; }
+footer { padding:40px 0; color:var(--suave); font-size:13px; text-align:center; }
+.tabla { overflow-x:auto; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width: 600px) { header nav { display:none; } .heroe { padding-top:24px; } .heroe p { font-size:16px; } }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <img src="icono.png" alt=""><strong>Transcripta</strong>
+    <nav><a href="#motores">Motores</a><a href="#api">API</a><a href="#creditos">Créditos</a><a href="https://github.com/humanx123/transcripta">GitHub</a></nav>
+  </header>
+
+  <section class="heroe">
+    <h1>Del video al texto,<br><span>sin salir de tu equipo.</span></h1>
+    <p>Arrastra un video o pega un enlace. Obtén la transcripción en TXT, SRT y VTT, un análisis crítico, un resumen o una Skill lista para Claude Code y Codex.</p>
+    <a class="boton" href="https://github.com/humanx123/transcripta/releases/latest/download/Transcripta-Setup-1.0.0.exe">Descargar para Windows</a>
+    <span class="sub">v1.0.0 · Windows 10/11 x64 · 96 MB · sin permisos de administrador · <a href="https://github.com/humanx123/transcripta/releases/latest">notas de la versión</a></span>
+    <div class="captura"><img src="captura.png" alt="Transcripta mostrando una Skill generada a partir de un tutorial" width="1360" height="860"></div>
+  </section>
+
+  <div class="rejilla">
+    <div class="tarjeta"><h3>Archivo o enlace</h3><p>MP4, MKV, MOV, MP3, WAV… o YouTube, TikTok, Instagram, X y Vimeo. En enlaces usa primero los subtítulos publicados.</p></div>
+    <div class="tarjeta"><h3>Análisis crítico</h3><p>Panorama, términos clave, evidencia y falacias lógicas, con marcas de tiempo [HH:MM:SS].</p></div>
+    <div class="tarjeta"><h3>Resúmenes</h3><p>Plantillas de clase, reunión, podcast, tutorial, lluvia de ideas y entrevista con cliente.</p></div>
+    <div class="tarjeta"><h3>Video → Skill</h3><p>Genera un SKILL.md con pasos [EXECUTE] / [HAND OFF] / [DECIDE] y lo instala en Claude Code y Codex.</p></div>
+  </div>
+
+  <h2 id="motores">Motores</h2>
+  <div class="tabla"><table>
+    <tr><th>Tarea</th><th>Motor</th><th>Notas</th></tr>
+    <tr><td>Voz → texto</td><td><b>Local</b> (faster-whisper)</td><td>Sin internet; usa GPU NVIDIA si existe.</td></tr>
+    <tr><td>Voz → texto</td><td><b>FreeLLMAPI</b></td><td>Whisper en la nube a través de tu proxy.</td></tr>
+    <tr><td>Análisis</td><td><b>FreeLLMAPI</b></td><td>Proveedores gratuitos con conmutación automática.</td></tr>
+    <tr><td>Análisis</td><td><b>Ollama</b></td><td>100 % local. «Local + Ollama» funciona sin conexión.</td></tr>
+  </table></div>
+
+  <h2 id="api">API propia</h2>
+  <p>Transcripta levanta su propio servidor compatible con OpenAI, con su propia clave <code>tra-…</code>. Puede escuchar solo en tu equipo o en toda la red local.</p>
+  <pre>curl http://127.0.0.1:8790/v1/audio/transcriptions \
+  -H "Authorization: Bearer tra-TU_CLAVE" \
+  -F file=@video.mp4 -F response_format=srt</pre>
+
+  <h2 id="creditos">Créditos</h2>
+  <p>Basada en las skills <a href="https://github.com/jftuga/transcript-critic">transcript-critic</a> (jftuga), <a href="https://github.com/LordVayron/video-transcript-ai-skills">video-transcript-ai-skills</a> (LordVayron), <a href="https://github.com/jalaalrd/video-to-skill">video-to-skill</a> (jalaalrd) y <a href="https://github.com/ci-yang/media-to-text-skill">media-to-text-skill</a> (ci-yang). Detalle y licencias en <a href="https://github.com/humanx123/transcripta/blob/main/CREDITOS.md">CREDITOS.md</a>.</p>
+
+  <h2>Donar</h2>
+  <div class="donar"><span>Bitcoin (BTC)</span><code id="btc">bc1qd9j45f4t0jwyhjhqh2kvz2cr7k8xye460rr2y7</code><button id="copiar" type="button">Copiar</button></div>
+
+  <footer>Transcripta es software libre (MIT) · <a href="https://github.com/humanx123/transcripta">github.com/humanx123/transcripta</a></footer>
+</div>
+<script>
+document.getElementById("copiar").onclick = function () {
+  var b = this;
+  try { navigator.clipboard.writeText(document.getElementById("btc").textContent).then(function () { b.textContent = "Copiada"; }); } catch (e) {}
+};
+</script>
+</body>
+</html>

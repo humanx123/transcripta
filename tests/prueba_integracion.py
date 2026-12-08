@@ -1,4 +1,4 @@
-"""Prueba de integración: python tests/prueba_integracion.py <video> [--analisis]
+"""Prueba de integración: python tests/prueba_integracion.py <video> [--analisis] [--ollama <modelo>]
 
 Usa una carpeta de datos temporal (TRANSCRIPTA_DATA_DIR) para no tocar la configuración real.
 """
@@ -22,6 +22,8 @@ from transcripta import config  # noqa: E402
 video = sys.argv[1]
 analisis = "--analisis" in sys.argv
 config.guardar({"whisper_modelo": "base", "carpeta_salida": str(datos / "salida"), "skills_prueba": True})
+if "--ollama" in sys.argv:  # --ollama <modelo>: análisis 100 % local
+    config.guardar({"llm_motor": "ollama", "ollama_modelo": sys.argv[sys.argv.index("--ollama") + 1]})
 c = TestClient(server.app)
 
 assert c.get("/").status_code == 200
